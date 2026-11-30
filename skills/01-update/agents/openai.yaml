@@ -1,4 +1,4 @@
 interface:
   display_name: "零一更新"
   short_description: "体检项目与服务器积累，完成兼容升级、代码收敛、验证和安全发布"
-  default_prompt: "使用 $01-update 体检当前项目，完成兼容升级和代码整理，并在全部必需检查通过后通过 PR 合并及发布生产。"
+  default_prompt: "使用 $01-update 体检当前项目，完成必要的可逆本地维护与验证，并报告发布准备情况。"
