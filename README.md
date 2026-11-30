@@ -35,7 +35,9 @@ npx -y skills add XiaoSiKe/01-update -g --all
 用 $01-update 升级到最新兼容稳定版，整理代码并跑完测试，先不发布。
 ```
 
-完整发布请求覆盖 PR、合并和生产验收时，会沿授权范围连续推进。仅调用名称时，先完成体检和可逆的本地维护；不会自动获得生产写入权限。
+完整发布请求覆盖 PR、合并和生产验收时，会沿授权范围连续推进。仅调用名称或使用技能入口的默认提示词时，先完成体检和可逆的本地维护；不会自动获得生产写入权限。只要求 PR 时止于 PR，只要求合并时止于合并。
+
+如果 push、PR 或合并会自动发布生产，Skill 会先核对相应授权和上线条件；已有流水线必须在切换前通过最终版本验证与适用的数据保护检查。中断后从实际状态核对并续做，避免重复部署、迁移或覆盖另一任务的更新。
 
 ## 做什么
 
@@ -56,6 +58,8 @@ npx -y skills add XiaoSiKe/01-update -g --all
 
 数据保护依靠一致性备份、隔离恢复验证、迁移演练和业务不变量核验。原地更新需要保留持久数据；能否零停机取决于项目架构。旧快照不能自动保护备份后的新写入，遇到证据缺口会明确停止相应发布步骤。
 
+确认没有持久业务数据的项目，按固定制品、配置和回退路径验收，不虚设数据库步骤；外置数据库和托管状态服务仍要纳入数据边界。有效且仍适用的验证证据可以复用，检查对象改变时重新验证。
+
 ## 保持轻量
 
 Skill 包内只有 4 个文件：
@@ -71,6 +75,8 @@ skills/01-update/
 
 入口保留共同判断，生产细节按需读取，来源说明仅在需要时加载。没有常驻进程、内置部署器或必须新建的项目配置，也没有绑定某种数据库或云服务。
 
+开发检查限制入口不超过 12 KiB、Skill 包不超过 32 KiB，防止后续维护不断堆积指令。检查工具与测试位于仓库中，不随 Skill 安装。
+
 宿主需要具备任务所需的代码、命令执行和联网能力；GitHub 与服务器操作使用宿主已有且获授权的连接。仅本地检查不需要生产凭据。目标项目的 `AGENTS.md`、领域约束和验证政策会参与执行。
 
 ## 开源来源
@@ -78,6 +84,19 @@ skills/01-update/
 参考了 [Renovate](https://github.com/renovatebot/renovate) 的升级实践、[Release Please](https://github.com/googleapis/release-please) 的发布生命周期、[Kamal](https://github.com/basecamp/kamal) 的部署控制、[restic](https://github.com/restic/restic) 的备份检查与恢复，以及 [Strong Migrations](https://github.com/ankane/strong_migrations) 的兼容迁移思路。
 
 提炼内容、适用边界和固定提交的资料链接见 [开源来源与取舍](skills/01-update/references/sources.md)。指令为独立编写，不分发上述项目的源码，也不要求安装这些工具。
+
+## 开发验证
+
+使用 Python 3.9 或以上版本，在虚拟环境中运行：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python tools/check.py
+```
+
+PR 与主分支 CI 检查元数据、中文显示名、资源引用和大小预算；这些结构检查不能代替 Agent 行为评测或真实生产验收。YAML 与 Markdown 解析依赖仅用于开发检查，Skill 运行不依赖它们。
 
 ## 许可证
 
