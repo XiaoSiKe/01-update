@@ -12,10 +12,12 @@
 ## 安装
 
 ```bash
-npx -y skills add XiaoSiKe/01-update -g --all
+git clone https://github.com/XiaoSiKe/01-update.git
 ```
 
-也可以把 [skills/01-update](skills/01-update) 目录安装到支持 Agent Skills 的客户端。显示名称是「零一更新」，调用标识是 `$01-update`。
+克隆后，将 [skills/01-update](skills/01-update) 完整目录复制到客户端技能目录。Codex 等兼容客户端的公共入口为 `~/.agents/skills/01-update`，也可以创建指向源目录的符号链接；已有同名入口时先核对来源，避免覆盖。显示名称是「零一更新」，调用标识是 `$01-update`。
+
+本机已有安装无需重装，更新其所指向的源仓库即可。此方式直接使用 GitHub 源码，不经过额外的技能目录服务。
 
 ## 用法
 
@@ -99,6 +101,8 @@ python3 -m venv .venv
 ```
 
 PR 与主分支 CI 检查元数据、中文显示名、资源引用和大小预算；这些结构检查不能代替 Agent 行为评测或真实生产验收。YAML 与 Markdown 解析依赖仅用于开发检查，Skill 运行不依赖它们。
+
+CI 仅授予仓库读取权限，检出后不保留 GitHub 凭据，并在执行项目代码前核验本地 Git 认证配置。
 
 ## 许可证
 
